@@ -72,3 +72,24 @@ test('an opened workspace shows its old panes and an open mark', () => {
   assert.strictEqual(fold.toggle('w1'), false);
   config.hideAfterMs = 0;
 });
+
+test('fold-all opens every workspace; closing it closes single ones too', () => {
+  config.hideAfterMs = 12 * H;
+  fold.opened.clear();
+  fold.toggle('w1');
+  const entries = [
+    { pane: 'p1', workspace: 'w1' },
+    { pane: 'p2', workspace: 'w1' },
+    { pane: 'p3', workspace: 'w2' },
+    { pane: 'p4', workspace: 'w2' },
+  ];
+  const displays = { p1: 'idle_stale', p2: 'working', p3: 'idle_stale', p4: 'working' };
+  const old = now - 20 * H;
+  const stamps = { p1: old, p2: now, p3: old, p4: now };
+  assert.strictEqual(fold.toggleAll(), true);
+  assert.strictEqual(run(entries, displays, stamps).hidden.size, 0);
+  assert.strictEqual(fold.headerMark('w2', run(entries, displays, stamps).counts), ' ▾');
+  assert.strictEqual(fold.toggleAll(), false);
+  assert.deepStrictEqual([...run(entries, displays, stamps).hidden].sort(), ['p1', 'p3']);
+  config.hideAfterMs = 0;
+});

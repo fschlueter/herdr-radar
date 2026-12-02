@@ -92,6 +92,12 @@ title = "Agents: show/hide old sessions in this workspace"
 description = "Toggle the focused workspace's fold of idle sessions older than hide_after_minutes."
 command = ["node", "bin/fold.js"]
 
+[[actions]]
+id = "fold-all"
+title = "Agents: show/hide old sessions in all workspaces"
+description = "Toggle every workspace's fold of idle sessions older than hide_after_minutes."
+command = ["node", "bin/fold.js", "--all"]
+
 # The other two-state door, cut across the cycle rather than along it: in and
 # out of the plugin's Agents panel ENTIRELY — both the sort override and the
 # `[ui.sidebar.*]` rows that paint the logos and state colours. The two live in
