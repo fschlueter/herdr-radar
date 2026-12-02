@@ -121,6 +121,15 @@ const FIELDS = [
     help: 'After this long without a turn an idle pane fades to stale.',
   },
   {
+    key: 'hide_after_minutes',
+    kind: 'number',
+    step: 60,
+    min: 0,
+    max: 10080,
+    fallback: 0,
+    help: 'Idle sessions older than this fold away per workspace (0 = never).',
+  },
+  {
     key: 'group_indent',
     kind: 'number',
     step: 1,

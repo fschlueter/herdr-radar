@@ -263,6 +263,7 @@ the config file and restarts the daemon.
 | `idle_grace_seconds` | `2.5` | idle must persist this long to count as a finished turn |
 | `activity_fresh_minutes` | `15` | how long after the last turn a pane still reads as fresh |
 | `activity_stale_minutes` | `120` | how long without a turn before the row dims |
+| `hide_after_minutes` | `0` | fold idle sessions older than this out of the Agents panel, per workspace, behind a `▸ +N` on the header; the `fold` action shows them again for the focused workspace; `0` never folds |
 | `group_indent` | `2` | spaces per tree level; `0` keeps headers and gaps but draws no tree lines; use `prefix+a` for the flat list |
 | `group_gap` | `true` | a blank row between groups |
 | `split_corner` | `false` | hang the other panes of a split screen off the first with a `├─` corner |
