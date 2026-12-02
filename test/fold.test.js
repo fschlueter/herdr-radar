@@ -9,13 +9,37 @@ const fold = require('../lib/fold');
 const H = 3600000;
 const now = 100 * H;
 
+test.beforeEach(() => {
+  config.hideAfterMs = 12 * H;
+  fold.reset();
+});
+test.afterEach(() => {
+  config.hideAfterMs = 0;
+  fold.reset();
+});
+
 function run(entries, displays, stamps) {
   const deadlines = [];
-  const result = fold.plan(entries, new Map(Object.entries(displays)), new Map(Object.entries(stamps)), now, deadlines);
+  const stampOf = (pane) => stamps[pane];
+  const result = fold.plan(entries, new Map(Object.entries(displays)), stampOf, now, deadlines);
   return { ...result, deadlines };
 }
 
-test('off by default: nothing folds', () => {
+// Two workspaces, each with one old idle pane and one working pane.
+const pair = {
+  entries: [
+    { pane: 'p1', workspace: 'w1' },
+    { pane: 'p2', workspace: 'w1' },
+    { pane: 'p3', workspace: 'w2' },
+    { pane: 'p4', workspace: 'w2' },
+  ],
+  displays: { p1: 'idle_stale', p2: 'working', p3: 'idle_stale', p4: 'working' },
+  stamps: { p1: now - 20 * H, p2: now, p3: now - 20 * H, p4: now },
+};
+const runPair = () => run(pair.entries, pair.displays, pair.stamps);
+const hiddenOf = () => [...runPair().hidden].sort();
+
+test('off: nothing folds', () => {
   config.hideAfterMs = 0;
   const { hidden, counts } = run([{ pane: 'p1', workspace: 'w1' }], { p1: 'idle_stale' }, { p1: 0 });
   assert.strictEqual(hidden.size, 0);
@@ -23,8 +47,6 @@ test('off by default: nothing folds', () => {
 });
 
 test('old idle panes fold; recent, working and unstamped ones stay', () => {
-  config.hideAfterMs = 12 * H;
-  fold.opened.clear();
   const entries = ['p1', 'p2', 'p3', 'p4', 'p5'].map((pane) => ({ pane, workspace: 'w1' }));
   const { hidden, counts, deadlines } = run(
     entries,
@@ -37,8 +59,6 @@ test('old idle panes fold; recent, working and unstamped ones stay', () => {
 });
 
 test('a workspace keeps its newest pane when all are old', () => {
-  config.hideAfterMs = 12 * H;
-  fold.opened.clear();
   const entries = ['p1', 'p2', 'p3'].map((pane) => ({ pane, workspace: 'w1' }));
   const { hidden, counts } = run(
     entries,
@@ -51,45 +71,39 @@ test('a workspace keeps its newest pane when all are old', () => {
 });
 
 test('an opened workspace shows its old panes and an open mark', () => {
-  config.hideAfterMs = 12 * H;
-  fold.opened.clear();
   assert.strictEqual(fold.toggle('w1'), true);
-  const entries = [
-    { pane: 'p1', workspace: 'w1' },
-    { pane: 'p2', workspace: 'w1' },
-    { pane: 'p3', workspace: 'w2' },
-    { pane: 'p4', workspace: 'w2' },
-  ];
-  const old = now - 20 * H;
-  const { hidden, counts } = run(
-    entries,
-    { p1: 'idle_stale', p2: 'working', p3: 'idle_stale', p4: 'working' },
-    { p1: old, p2: now, p3: old, p4: now },
-  );
+  const { hidden, counts } = runPair();
   assert.deepStrictEqual([...hidden], ['p3']);
   assert.strictEqual(fold.headerMark('w1', counts), ' ▾');
   assert.strictEqual(fold.headerMark('w2', counts), ' ▸ +1');
   assert.strictEqual(fold.toggle('w1'), false);
-  config.hideAfterMs = 0;
+  assert.deepStrictEqual(hiddenOf(), ['p1', 'p3']);
 });
 
 test('fold-all opens every workspace; closing it closes single ones too', () => {
-  config.hideAfterMs = 12 * H;
-  fold.opened.clear();
   fold.toggle('w1');
-  const entries = [
-    { pane: 'p1', workspace: 'w1' },
-    { pane: 'p2', workspace: 'w1' },
-    { pane: 'p3', workspace: 'w2' },
-    { pane: 'p4', workspace: 'w2' },
-  ];
-  const displays = { p1: 'idle_stale', p2: 'working', p3: 'idle_stale', p4: 'working' };
-  const old = now - 20 * H;
-  const stamps = { p1: old, p2: now, p3: old, p4: now };
+  runPair();
   assert.strictEqual(fold.toggleAll(), true);
-  assert.strictEqual(run(entries, displays, stamps).hidden.size, 0);
-  assert.strictEqual(fold.headerMark('w2', run(entries, displays, stamps).counts), ' ▾');
+  assert.deepStrictEqual(hiddenOf(), []);
+  assert.strictEqual(fold.headerMark('w2', runPair().counts), ' ▾');
   assert.strictEqual(fold.toggleAll(), false);
-  assert.deepStrictEqual([...run(entries, displays, stamps).hidden].sort(), ['p1', 'p3']);
-  config.hideAfterMs = 0;
+  assert.deepStrictEqual(hiddenOf(), ['p1', 'p3']);
+});
+
+test('under fold-all, a single workspace can close and the rest stay open', () => {
+  runPair();
+  fold.toggleAll();
+  runPair();
+  assert.strictEqual(fold.toggle('w1'), false);
+  assert.deepStrictEqual(hiddenOf(), ['p1']);
+  assert.strictEqual(fold.toggle('w1'), true);
+  assert.deepStrictEqual(hiddenOf(), []);
+});
+
+test('fold-all closes when every workspace was opened one by one', () => {
+  fold.toggle('w1');
+  fold.toggle('w2');
+  assert.deepStrictEqual(hiddenOf(), []);
+  assert.strictEqual(fold.toggleAll(), false);
+  assert.deepStrictEqual(hiddenOf(), ['p1', 'p3']);
 });

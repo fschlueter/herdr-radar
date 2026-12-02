@@ -28,6 +28,11 @@ async function main() {
     return;
   }
   const reply = await control.request(all ? { cmd: 'fold', all: true } : { cmd: 'fold', workspace }, 3000);
+  if (reply?.error === 'unknown_command') {
+    console.log('fold: the running daemon predates folding (run the "Agent state: restart animator" action)');
+    process.exitCode = 1;
+    return;
+  }
   if (!reply?.ok || !reply.applied) {
     console.log('fold: no daemon answered (run the "Agent state: start animator" action)');
     process.exitCode = 1;
