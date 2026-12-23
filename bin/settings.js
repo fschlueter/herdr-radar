@@ -19,6 +19,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const config = require('../lib/config');
+const { displayWidth: width } = require('../lib/format');
 const palette = require('../lib/palette');
 const control = require('../lib/control');
 const state = require('../lib/state');
@@ -139,6 +140,15 @@ const FIELDS = [
     help: 'Spaces members sit in under a workspace header; 0 = flat list.',
   },
   { key: 'group_gap', kind: 'bool', fallback: true, help: 'A blank row between workspace groups.' },
+  {
+    key: 'group_line',
+    kind: 'number',
+    step: 1,
+    min: 0,
+    max: 60,
+    fallback: 0,
+    help: 'Extend each group title with a line to this many columns (0 = no line). Longer than the sidebar ends in "…".',
+  },
   {
     key: 'split_corner',
     kind: 'bool',
@@ -318,12 +328,6 @@ function show(field, value) {
     default:
       return String(value);
   }
-}
-
-function width(s) {
-  let w = 0;
-  for (const ch of s.replace(/\x1b\[[0-9;]*m/g, '')) w += /[ᄀ-ᇿ⺀-꓏가-힣豈-﫿︰-﹏＀-￯]/.test(ch) ? 2 : 1;
-  return w;
 }
 
 const pad = (s, n) => s + ' '.repeat(Math.max(0, n - width(s)));

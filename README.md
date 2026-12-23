@@ -266,6 +266,7 @@ the config file and restarts the daemon.
 | `hide_after_minutes` | `0` | fold idle sessions older than this out of the Agents panel (grouped `active` order only), per workspace, behind a `▸ +N` on the header; the `fold` action shows them again for the focused workspace, `fold-all` for every workspace; `0` never folds |
 | `group_indent` | `2` | spaces per tree level; `0` keeps headers and gaps but draws no tree lines; use `prefix+a` for the flat list |
 | `group_gap` | `true` | a blank row between groups |
+| `group_line` | `0` | extend each group title with a line to this many columns; `0` draws none. Longer than the sidebar, it ends in `…` |
 | `split_corner` | `false` | hang the other panes of a split screen off the first with a `├─` corner |
 | `multi_machine` | `false` | put the machine's name after each workspace header, `web · Machine-One`, for sessions on saved SSH machines; set it on each machine, since each one names its own |
 | `machine_label` | `""` | the name `multi_machine` shows; empty uses the hostname |
