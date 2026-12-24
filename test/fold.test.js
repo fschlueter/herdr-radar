@@ -46,6 +46,33 @@ test('off: nothing folds', () => {
   assert.strictEqual(counts.size, 0);
 });
 
+const workers = [
+  { pane: 'lead', workspace: 'w1' },
+  { pane: 'busy', workspace: 'w1', workerOf: 'lead' },
+  { pane: 'asks', workspace: 'w1', workerOf: 'lead' },
+  { pane: 'orphan', workspace: 'w1', workerOf: 'closed' },
+];
+
+test('workers fold while their lead is listed, unless they are blocked', () => {
+  config.hideAfterMs = 0;
+  const displays = { lead: 'idle_fresh', busy: 'working', asks: 'blocked', orphan: 'working' };
+  const { hidden, counts } = run(workers, displays, {});
+  assert.deepStrictEqual([...hidden], ['busy']);
+  assert.strictEqual(counts.get('w1'), 1);
+  fold.toggle('w1');
+  assert.strictEqual(run(workers, displays, {}).hidden.size, 0);
+});
+
+test('a workspace keeps an old session rather than a newer worker, and a lone worker', () => {
+  const entries = [
+    { pane: 'lead', workspace: 'w1' },
+    { pane: 'busy', workspace: 'w1', workerOf: 'lead' },
+    { pane: 'away', workspace: 'w2', workerOf: 'lead' },
+  ];
+  const { hidden } = run(entries, { lead: 'idle_stale', busy: 'working', away: 'working' }, { lead: now - 20 * H, busy: now });
+  assert.deepStrictEqual([...hidden], ['busy']);
+});
+
 test('old idle panes fold; recent, working and unstamped ones stay', () => {
   const entries = ['p1', 'p2', 'p3', 'p4', 'p5'].map((pane) => ({ pane, workspace: 'w1' }));
   const { hidden, counts, deadlines } = run(

@@ -83,9 +83,9 @@ title = "Agents: active <-> recent"
 description = "Flip between grouped-by-activity and flat-by-activity without leaving the plugin's order."
 command = ["node", "bin/agent-view.js", "--flip"]
 
-# Folding (lib/fold.js): idle sessions older than `hide_after_minutes` hide
-# behind a count on their workspace header; this opens or closes the focused
-# workspace's fold. Bindable via a plugin_action custom command.
+# Folding (lib/fold.js): idle sessions older than `hide_after_minutes` and
+# worker agents hide behind a count on their workspace header; this opens or
+# closes the focused workspace's fold. Bindable via a plugin_action custom command.
 [[actions]]
 id = "fold"
 title = "Agents: show/hide old sessions in this workspace"

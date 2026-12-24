@@ -3,23 +3,18 @@
 
 require('../lib/node-version');
 
-// Open or close the fold of the focused workspace (lib/fold.js): the idle
-// sessions older than `hide_after_minutes` come back into the Agents panel, or
-// go again. Herdr passes the focused workspace as HERDR_WORKSPACE_ID; a
-// workspace id given as the first argument wins. `--all` toggles every
-// workspace at once.
+// Open or close the fold of the focused workspace (lib/fold.js): the worker
+// agents and the idle sessions older than `hide_after_minutes` come back into
+// the Agents panel, or go again. Herdr passes the focused workspace as
+// HERDR_WORKSPACE_ID; a workspace id given as the first argument wins. `--all`
+// toggles every workspace at once.
 //
 // A thin client like bin/agent-view.js. The opened set lives in the resident
 // daemon, so without a daemon there is nothing to toggle.
 
 const control = require('../lib/control');
-const config = require('../lib/config');
 
 async function main() {
-  if (!(config.hideAfterMs > 0)) {
-    console.log('fold: off (set hide_after_minutes in the plugin config)');
-    return;
-  }
   const all = process.argv.includes('--all');
   const workspace = all ? null : (process.argv[2] ?? process.env.HERDR_WORKSPACE_ID);
   if (!all && !workspace) {
